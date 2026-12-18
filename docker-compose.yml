@@ -1,0 +1,7 @@
+services:
+  wa-aws-agent:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./state:/app/state
