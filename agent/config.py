@@ -12,7 +12,7 @@ class Settings:
     aws_region: str = os.getenv("AWS_REGION", "ap-south-1")
     assume_role_arn: str = os.getenv("AWS_ASSUME_ROLE_ARN", "")
     llm_provider: str = os.getenv("LLM_PROVIDER", "bedrock").lower()
-    bedrock_model_id: str = os.getenv("BEDROCK_MODEL_ID", "apac.amazon.nova-pro-v1:0")
+    bedrock_model_id: str = os.getenv("BEDROCK_MODEL_ID", "qwen.qwen3-coder-480b-a35b-v1:0")
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
     openai_model: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
     openai_base_url: str = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")

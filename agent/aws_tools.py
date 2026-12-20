@@ -243,6 +243,18 @@ class AwsToolkit:
                             open_sgs.append({"group_id": sg["GroupId"], "name": sg.get("GroupName", ""), "port": fp})
         return {"region": reg, "open_ssh_rdp_groups": open_sgs}
 
+    def run_boto3_api(self, service: str, operation: str, params: Optional[Dict[str, Any]] = None, region: Optional[str] = None) -> Any:
+        """Universal AWS API executor: call any boto3 client operation on any AWS service/region."""
+        reg = self._reg(region)
+        client = self._client(service, reg)
+        fn = getattr(client, operation, None)
+        if fn is None:
+            return {"error": f"Unknown operation '{operation}' on boto3 service '{service}'"}
+        resp = fn(**(params or {}))
+        if isinstance(resp, dict):
+            resp.pop("ResponseMetadata", None)
+        return json.loads(json.dumps(resp, default=str))
+
 
 TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "list_ec2_instances", "description": "List EC2 instances in a region with IDs, IPs, states, and SSM online status.", "parameters": {"type": "object", "properties": {"region": {"type": "string"}}}},
@@ -261,4 +273,5 @@ TOOL_SPECS: List[Dict[str, Any]] = [
     {"name": "list_route53_and_cloudfront", "description": "List Route 53 hosted zones and CloudFront distributions.", "parameters": {"type": "object", "properties": {}}},
     {"name": "get_aws_cost_summary", "description": "Get AWS Cost Explorer spend summary and top services.", "parameters": {"type": "object", "properties": {"days": {"type": "integer"}}}},
     {"name": "check_security_posture", "description": "Check for open 0.0.0.0/0 SSH/RDP security groups in a region.", "parameters": {"type": "object", "properties": {"region": {"type": "string"}}}},
+    {"name": "run_boto3_api", "description": "Universal AWS API tool: call ANY boto3 client operation on ANY AWS service and region (e.g. service='iam', operation='list_users', or service='amplify', operation='start_job').", "parameters": {"type": "object", "properties": {"service": {"type": "string"}, "operation": {"type": "string"}, "params": {"type": "object"}, "region": {"type": "string"}}, "required": ["service", "operation"]}},
 ]
